@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skys-mission.github.io/dual-read/sitemap.xml
