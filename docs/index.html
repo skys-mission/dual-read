@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dual Read — Open-Source Bilingual Web Translator &amp; YouTube Dual Subtitles</title>
+  <meta name="description" content="Open-source bilingual web translation and YouTube dual subtitles extension for Chrome, Edge, and Firefox. Bring your own OpenAI-compatible API (DeepSeek, OpenAI, local Ollama, OpenRouter). Zero telemetry by default, Apache 2.0.">
+  <meta name="keywords" content="bilingual web translation, YouTube bilingual subtitles, YouTube dual subtitles, open-source immersive translate alternative, DeepSeek translation extension, Ollama browser translator, BYOK translator, Chrome Edge Firefox translation extension, 双语网页翻译, YouTube 双语字幕, 开源沉浸式翻译">
+  <link rel="canonical" href="https://skys-mission.github.io/dual-read/">
+  <meta name="theme-color" content="#2563eb">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dual Read — Open-Source Bilingual Web Translator &amp; YouTube Dual Subtitles">
+  <meta property="og:description" content="Translate web pages and YouTube captions side by side using DeepSeek, OpenAI, or local Ollama. Zero telemetry by default. Apache 2.0.">
+  <meta property="og:url" content="https://skys-mission.github.io/dual-read/">
+  <meta property="og:image" content="https://skys-mission.github.io/dual-read/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dual Read — Bilingual Web Translator &amp; YouTube Dual Subtitles">
+  <meta name="twitter:description" content="Open-source browser extension for Chrome, Edge &amp; Firefox. BYOK (DeepSeek, OpenAI, Ollama), optional Go caching proxy, zero telemetry.">
+  <meta name="twitter:image" content="https://skys-mission.github.io/dual-read/assets/social-preview.png">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='25' fill='%232563eb'/%3E%3Cpath d='M20 32c0-4 3-7 7-6 14 2 26 6 37 13v63c-11-8-24-13-38-15-4-1-6-4-6-8V32z' fill='%23fff'/%3E%3Cpath d='M108 32c0-4-3-7-7-6-14 2-26 6-37 13v63c11-8 24-13 38-15 4-1 6-4 6-8V32z' fill='%23fff'/%3E%3Crect x='29' y='55' width='25' height='4' rx='2' fill='%2306b6d4'/%3E%3Crect x='74' y='52' width='25' height='4' rx='2' fill='%232563eb'/%3E%3Crect x='74' y='64' width='25' height='4' rx='2' fill='%2306b6d4'/%3E%3C/svg%3E">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Dual Read",
+    "alternateName": "Dual Read Translator",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Chrome, Edge, Firefox",
+    "softwareVersion": "0.2.0",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "isAccessibleForFree": true,
+    "description": "Open-source browser extension for bilingual web page translation and YouTube bilingual subtitles using any OpenAI-compatible API (DeepSeek, OpenAI, Ollama), with zero telemetry by default and an optional self-hosted Go caching proxy.",
+    "url": "https://skys-mission.github.io/dual-read/",
+    "downloadUrl": "https://github.com/skys-mission/dual-read/releases/latest",
+    "codeRepository": "https://github.com/skys-mission/dual-read",
+    "image": "https://skys-mission.github.io/dual-read/assets/social-preview.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --cyan: #06b6d4;
+      --soft-blue: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 750;
+      font-size: 18px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: #cbd5e1; }
+
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--soft-blue);
+      color: var(--blue-dark);
+      border: 1px solid #bfdbfe;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 820px;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .lead {
+      margin: 0 auto 28px;
+      max-width: 700px;
+      font-size: 18px;
+      color: var(--muted);
+      text-wrap: balance;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 15px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn.primary:hover { background: var(--blue-dark); }
+
+    .showcase {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+      background: var(--surface);
+    }
+    .showcase img { display: block; width: 100%; height: auto; }
+
+    section { padding: 56px 0; }
+    section h2 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+    .section-sub {
+      color: var(--muted);
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 32px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    .providers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-bottom: 10px; }
+    [data-lang="zh"] { display: none; }
+    html.zh [data-lang="en"] { display: none; }
+    html.zh [data-lang="zh"] { display: revert; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://github.com/skys-mission/dual-read">
+        <svg width="28" height="28" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="128" height="128" rx="25" fill="#2563eb"/>
+          <path d="M20 32c0-4 3-7 7-6 14 2 26 6 37 13v63c-11-8-24-13-38-15-4-1-6-4-6-8V32z" fill="#fff"/>
+          <path d="M108 32c0-4-3-7-7-6-14 2-26 6-37 13v63c11-8 24-13 38-15 4-1 6-4 6-8V32z" fill="#fff"/>
+          <rect x="29" y="55" width="25" height="4" rx="2" fill="#06b6d4"/>
+          <rect x="74" y="52" width="25" height="4" rx="2" fill="#2563eb"/>
+          <rect x="74" y="64" width="25" height="4" rx="2" fill="#06b6d4"/>
+        </svg>
+        <span>Dual Read</span>
+      </a>
+      <div class="nav-actions">
+        <a href="https://github.com/skys-mission/dual-read">GitHub</a>
+        <a href="https://github.com/skys-mission/dual-read/blob/main/PRIVACY.md">
+          <span data-lang="en">Privacy</span><span data-lang="zh">隐私政策</span>
+        </a>
+        <a href="https://github.com/skys-mission/dual-read/releases/latest">
+          <span data-lang="en">Releases</span><span data-lang="zh">版本发布</span>
+        </a>
+        <button class="lang-btn" id="langToggle" type="button">简体中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">
+        <span data-lang="en">Apache 2.0 · Zero Telemetry · Bring Your Own API Key</span>
+        <span data-lang="zh">Apache 2.0 开源 · 默认零遥测 · 自带 API Key / 本地模型</span>
+      </div>
+
+      <h1>
+        <span data-lang="en">Bilingual Web Translation &amp; YouTube Dual Subtitles</span>
+        <span data-lang="zh">开源沉浸式双语网页翻译<br>与 YouTube 双语字幕插件</span>
+      </h1>
+
+      <p class="lead">
+        <span data-lang="en">An open-source browser extension for Chrome, Edge, and Firefox. Read foreign articles and watch YouTube captions side by side with DeepSeek, OpenAI, local Ollama, or any OpenAI-compatible API.</span>
+        <span data-lang="zh">支持 Chrome、Edge 和 Firefox 的开源双语翻译扩展。连接 DeepSeek、OpenAI、本地 Ollama 或任意 OpenAI 兼容接口，保留原文对照阅读网页与 YouTube 字幕。</span>
+      </p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/hpkdnnlmodeggabfieondnamlmamibik">
+          <span data-lang="en">Install for Edge</span><span data-lang="zh">Edge 商店安装</span>
+        </a>
+        <a class="btn primary" href="https://addons.mozilla.org/en-US/firefox/addon/dual-read-translator/">
+          <span data-lang="en">Install for Firefox</span><span data-lang="zh">Firefox 商店安装</span>
+        </a>
+        <a class="btn" href="https://github.com/skys-mission/dual-read#load-the-extension">
+          <span data-lang="en">Chrome (Manual ZIP)</span><span data-lang="zh">Chrome 手动安装</span>
+        </a>
+        <a class="btn" href="https://github.com/skys-mission/dual-read">
+          <span data-lang="en">View on GitHub</span><span data-lang="zh">查看 GitHub 源码</span>
+        </a>
+      </div>
+
+      <div class="showcase">
+        <img src="assets/showcase.png" alt="Dual Read open-source bilingual webpage translation and YouTube dual subtitles preview in Chrome, Edge, and Firefox" width="1280" height="660">
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-lang="en">Designed for private, clean bilingual reading</span>
+        <span data-lang="zh">为隐私、排版清晰与可控成本而设计</span>
+      </h2>
+      <p class="section-sub">
+        <span data-lang="en">No vendor lock-in, no project-operated cloud backend, and clean original DOM restoration with one shortcut.</span>
+        <span data-lang="zh">无商业订阅锁定，无项目方中转云服务，一键快捷键无损还原原网页。</span>
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <h3><span data-lang="en">Bilingual &amp; Replace Modes</span><span data-lang="zh">双语对照与替换模式</span></h3>
+          <p>
+            <span data-lang="en">Translate visible content first, handle dynamic pages as you browse, restore cleanly with Alt+T, switch modes with Alt+M, or translate selected text from the right-click menu.</span>
+            <span data-lang="zh">优先翻译可见区域并持续跟踪动态内容，支持 Alt+T 一键还原、Alt+M 切换模式、划词右键翻译以及按站点配置自动/永不翻译规则。</span>
+          </p>
+        </article>
+        <article class="card">
+          <h3><span data-lang="en">YouTube Bilingual Subtitles</span><span data-lang="zh">YouTube 双语字幕</span></h3>
+          <p>
+            <span data-lang="en">Translate manual or auto-generated captions on desktop YouTube watch pages with a compact toggle beside native CC. Idle controls never read captions or send API requests.</span>
+            <span data-lang="zh">支持桌面端 YouTube 视频页的人工与自动字幕，原生 CC 旁一键开关；可调字号与位置，待机状态零请求。</span>
+          </p>
+        </article>
+        <article class="card">
+          <h3><span data-lang="en">BYOK &amp; Local LLMs</span><span data-lang="zh">自带 Key 与本地大模型</span></h3>
+          <p>
+            <span data-lang="en">Works with any OpenAI-compatible /v1/chat/completions endpoint — cloud APIs or keyless local Ollama, LM Studio, and vLLM endpoints on loopback.</span>
+            <span data-lang="zh">兼容任意 OpenAI /v1/chat/completions 接口，既可直连云端模型，也可零 Key 接入本机 Ollama、LM Studio 或 vLLM。</span>
+          </p>
+        </article>
+        <article class="card">
+          <h3><span data-lang="en">Optional Go Caching Proxy</span><span data-lang="zh">可选自托管 Go 缓存代理</span></h3>
+          <p>
+            <span data-lang="en">Use the extension standalone with built-in local caching, or deploy dual-read-server with BigCache / Valkey caching, request coalescing, API keys, and an admin UI.</span>
+            <span data-lang="zh">扩展可独立使用并自带本地缓存；需要团队共享缓存、并发合并与用量监控时，可一键部署 Go 缓存代理与 Docker 镜像。</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span data-lang="en">Works with OpenAI-compatible APIs</span>
+        <span data-lang="zh">兼容主流 OpenAI 风格翻译接口</span>
+      </h2>
+      <div class="providers">
+        <span class="chip">DeepSeek</span>
+        <span class="chip">OpenAI</span>
+        <span class="chip">Ollama (Local)</span>
+        <span class="chip">OpenRouter</span>
+        <span class="chip">Google Gemini (OpenAI-compat)</span>
+        <span class="chip">LM Studio</span>
+        <span class="chip">vLLM / llama.cpp</span>
+        <span class="chip">SiliconFlow</span>
+        <span class="chip">dual-read-server</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="links">
+        <a href="https://github.com/skys-mission/dual-read">GitHub</a>
+        <a href="https://github.com/skys-mission/dual-read/blob/main/README.md">English Docs</a>
+        <a href="https://github.com/skys-mission/dual-read/blob/main/README.zh-CN.md">简体中文文档</a>
+        <a href="https://github.com/skys-mission/dual-read/blob/main/PRIVACY.md">Privacy Policy</a>
+        <a href="https://github.com/skys-mission/dual-read/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/skys-mission/dual-read/discussions">Discussions</a>
+      </div>
+      <div>Apache License 2.0 · Dual Read</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('langToggle');
+      function setLang(isZh) {
+        root.classList.toggle('zh', isZh);
+        root.lang = isZh ? 'zh-CN' : 'en';
+        btn.textContent = isZh ? 'English' : '简体中文';
+      }
+      var params = new URLSearchParams(window.location.search);
+      var initialZh = params.get('lang') === 'zh' || (!params.get('lang') && /^zh\b/i.test(navigator.language || ''));
+      setLang(initialZh);
+      btn.addEventListener('click', function () { setLang(!root.classList.contains('zh')); });
+    })();
+  </script>
+</body>
+</html>

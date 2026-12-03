@@ -105,7 +105,7 @@
     "message": "暫不支援此影片類型"
   },
   "extName": {"message": "Dual Read 雙語翻譯"},
-  "extDescription": {"message": "使用任何相容於 OpenAI 的 API，提供雙語對照或直接取代的網頁翻譯。"},
+  "extDescription": {"message": "開源雙語網頁翻譯與 YouTube 雙語字幕擴充功能，支援 DeepSeek、OpenAI、本地 Ollama 及任意相容於 OpenAI 的 API。"},
   "cmdToggleTranslate": {"message": "翻譯 / 還原目前頁面"},
   "cmdToggleMode": {"message": "在雙語對照與直接取代模式間切換"},
   "translatePage": {"message": "翻譯頁面"},
