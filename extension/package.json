@@ -1,6 +1,6 @@
 {
   "name": "dual-read-extension",
-  "description": "Dual Read — bilingual/replacement page translation via any OpenAI-compatible API.",
+  "description": "Dual Read — open-source bilingual web translation and YouTube dual subtitles via any OpenAI-compatible API.",
   "private": true,
   "version": "0.2.0",
   "type": "module",

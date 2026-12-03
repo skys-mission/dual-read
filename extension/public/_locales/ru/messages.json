@@ -105,7 +105,7 @@
     "message": "Этот формат видео пока не поддерживается"
   },
   "extName": {"message": "Двуязычный переводчик Dual Read"},
-  "extDescription": {"message": "Двуязычный перевод или замена текста на веб-страницах с помощью любого API, совместимого с OpenAI."},
+  "extDescription": {"message": "Двуязычный перевод веб-страниц и субтитров YouTube с DeepSeek, OpenAI, Ollama или любым OpenAI-совместимым API."},
   "cmdToggleTranslate": {"message": "Перевести / восстановить текущую страницу"},
   "cmdToggleMode": {"message": "Переключить двуязычный режим и режим замены"},
   "translatePage": {"message": "Перевести страницу"},

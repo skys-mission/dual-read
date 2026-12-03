@@ -108,7 +108,7 @@
     "message": "Dual Read Translator"
   },
   "extDescription": {
-    "message": "Bilingual or replacement page translation using any OpenAI-compatible API."
+    "message": "Open-source bilingual web translation & YouTube dual subtitles using DeepSeek, OpenAI, Ollama, or any OpenAI-compatible API."
   },
   "cmdToggleTranslate": {
     "message": "Translate / restore the current page"

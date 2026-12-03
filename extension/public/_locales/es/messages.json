@@ -105,7 +105,7 @@
     "message": "Este formato de vídeo aún no es compatible"
   },
   "extName": {"message": "Traductor Dual Read"},
-  "extDescription": {"message": "Traducción bilingüe o de sustitución de páginas con cualquier API compatible con OpenAI."},
+  "extDescription": {"message": "Traducción bilingüe de páginas web y subtítulos de YouTube con DeepSeek, OpenAI, Ollama o cualquier API compatible con OpenAI."},
   "cmdToggleTranslate": {"message": "Traducir / restaurar la página actual"},
   "cmdToggleMode": {"message": "Cambiar entre el modo bilingüe y el modo de sustitución"},
   "translatePage": {"message": "Traducir página"},
